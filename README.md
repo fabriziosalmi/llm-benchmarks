@@ -31,4 +31,6 @@ We welcome contributions to the llm-benchmarks repository! If you have ideas for
 
 #### License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+The code (`math/benchmark.py`, `math/generate_test.py`) is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+The benchmark data (`math/test.csv`, `math/results.json`) is the author's own work and is licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). See the [NOTICE](NOTICE) file for data attribution and third-party model details ("Built with Meta Llama 3").
