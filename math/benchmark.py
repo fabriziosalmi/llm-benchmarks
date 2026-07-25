@@ -53,20 +53,29 @@ def process_questions(filename, api_url, iterations=2):
             for i in range(iterations):
                 tqdm.write(f"Round {i+1} for question ID {row['test_id']}")
                 response = send_question(api_url, math_question)
-                if response and 'choices' in response and response['choices']:
-                    answer_text = response['choices'][0]['message']['content']
-                    answer = extract_numeric_answer(answer_text)
-                    correct = answer == local_answer
-                    results.append({
-                        "test_id": row['test_id'],
-                        "iteration": i + 1,
-                        "question": math_question,
-                        "correct": correct,
-                        "received_answer": answer_text,
-                        "correct_answer": local_answer  # Ensure the correct answer is stored
-                    })
-                    summary_stats[row['test_id']]['correct_count'] += correct
-                    summary_stats[row['test_id']]['responses'].append(answer)
+                if not response or not isinstance(response, dict):
+                    tqdm.write(f"Invalid response for question ID {row['test_id']}: {response}")
+                    continue
+                if 'choices' not in response or not response['choices'] or not isinstance(response['choices'], list):
+                    tqdm.write(f"Missing or empty 'choices' in response for question ID {row['test_id']}: {response}")
+                    continue
+                choice = response['choices'][0]
+                if not isinstance(choice, dict) or 'message' not in choice or not isinstance(choice['message'], dict):
+                    tqdm.write(f"Missing or invalid 'message' in choice for question ID {row['test_id']}: {response}")
+                    continue
+                answer_text = choice['message'].get('content', '')
+                answer = extract_numeric_answer(answer_text)
+                correct = answer == local_answer
+                results.append({
+                    "test_id": row['test_id'],
+                    "iteration": i + 1,
+                    "question": math_question,
+                    "correct": correct,
+                    "received_answer": answer_text,
+                    "correct_answer": local_answer  # Ensure the correct answer is stored
+                })
+                summary_stats[row['test_id']]['correct_count'] += correct
+                summary_stats[row['test_id']]['responses'].append(answer)
 
     # Data summarization for table
     df_summary = pd.DataFrame([{
