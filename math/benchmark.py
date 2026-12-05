@@ -1,11 +1,15 @@
 import csv
 import requests
 import json
+import operator
 import re
 from collections import defaultdict
 import pandas as pd
 from tabulate import tabulate
 from tqdm import tqdm
+
+# The four operators the question regex accepts, with the result eval() gave for them.
+OPERATORS = {'+': operator.add, '-': operator.sub, '*': operator.mul, '/': operator.truediv}
 
 def send_question(api_url, question):
     headers = {"Content-Type": "application/json"}
@@ -47,9 +51,9 @@ def process_questions(filename, api_url, iterations=2):
             if not parts:
                 tqdm.write(f"Skipping improperly formatted question: {question}")
                 continue
-            num1, operator, num2 = int(parts[0][0]), parts[0][1], int(parts[0][2])
-            math_question = f"{num1} {operator} {num2}"
-            local_answer = eval(math_question)  # Calculate the correct answer once per question
+            num1, operator_symbol, num2 = int(parts[0][0]), parts[0][1], int(parts[0][2])
+            math_question = f"{num1} {operator_symbol} {num2}"
+            local_answer = OPERATORS[operator_symbol](num1, num2)  # Calculate the correct answer once per question
             for i in range(iterations):
                 tqdm.write(f"Round {i+1} for question ID {row['test_id']}")
                 response = send_question(api_url, math_question)
